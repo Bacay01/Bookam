@@ -6,6 +6,9 @@ import PageSkeleton from "@/components/page-skeleton";
 import { ArrowLeft, Clock, MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { naira, duration } from "@/lib/format";
+import Reveal from "@/components/motion/reveal";
+import Parallax from "@/components/motion/parallax";
+import CountUp from "@/components/motion/count-up";
 
 const steps = [
   ["Pick a service", "Choose what you want done."],
@@ -29,7 +32,9 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
       {/* cinematic hero */}
       <section className="relative h-[70dvh] min-h-[480px] overflow-hidden bg-brand text-white">
         {biz.coverImage && (
-          <Image src={biz.coverImage} alt={biz.name} fill priority sizes="100vw" className="animate-kenburns object-cover" />
+          <Parallax speed={0.4} className="absolute inset-0">
+            <Image src={biz.coverImage} alt={biz.name} fill priority sizes="100vw" className="animate-kenburns object-cover" />
+          </Parallax>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/55" />
         <div className="absolute inset-y-0 left-0 hidden w-2/3 bg-gradient-to-r from-ink/70 to-transparent md:block" />
@@ -43,14 +48,14 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
         </Link>
 
         <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-24 md:px-8 md:pb-28">
-          <span className="w-fit rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md">
+          <span className="w-fit animate-rise rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md">
             {biz.category}
           </span>
-          <h1 className="mt-4 font-serif text-5xl leading-none [text-shadow:0_2px_30px_rgba(0,0,0,0.35)] md:text-7xl">
+          <h1 style={{ animationDelay: "0.12s" }} className="mt-4 animate-rise font-serif text-5xl leading-none [text-shadow:0_2px_30px_rgba(0,0,0,0.35)] md:text-7xl">
             {biz.name}
           </h1>
-          {biz.tagline && <p className="mt-3 font-serif text-xl italic text-white/85 md:text-2xl">{biz.tagline}</p>}
-          <p className="mt-3 flex items-center gap-1 text-sm text-white/75">
+          {biz.tagline && <p style={{ animationDelay: "0.24s" }} className="mt-3 animate-rise font-serif text-xl italic text-white/85 md:text-2xl">{biz.tagline}</p>}
+          <p style={{ animationDelay: "0.36s" }} className="mt-3 flex animate-rise items-center gap-1 text-sm text-white/75">
             <MapPin size={14} /> {biz.area}, {biz.city}
           </p>
         </div>
@@ -58,7 +63,7 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
 
       {/* stats card overlapping the hero */}
       <div className="relative mx-auto -mt-14 max-w-6xl px-6 md:px-8">
-        <div className="grid max-w-xl grid-cols-3 divide-x divide-ink/10 rounded-3xl bg-white py-5 text-center shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)]">
+        <div style={{ animationDelay: "0.45s" }} className="grid max-w-xl animate-rise grid-cols-3 divide-x divide-ink/10 rounded-3xl bg-white py-5 text-center shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)]">
           <Stat value={String(biz.services.length)} label="Services" />
           <Stat value={naira(from)} label="From" />
           <Stat value={`${biz.depositPercent}%`} label="Deposit" />
@@ -67,10 +72,13 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
 
       <div className="mx-auto mt-12 grid max-w-6xl gap-12 px-6 md:px-8 lg:grid-cols-[1.5fr_1fr]">
         <section>
-          <h2 className="font-serif text-3xl md:text-4xl">Services</h2>
+          <Reveal>
+            <h2 className="font-serif text-3xl md:text-4xl">Services</h2>
+          </Reveal>
           <ul className="mt-5 space-y-3">
-            {biz.services.map((s) => (
+            {biz.services.map((s, i) => (
               <li key={s.id}>
+                <Reveal delay={i * 90}>
                 <Link
                   href={`/b/${biz.slug}/book?service=${s.id}`}
                   className="group flex items-center gap-4 rounded-3xl bg-white p-3 pr-5 transition hover:shadow-lg active:scale-[0.98]"
@@ -98,12 +106,14 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
                     <p className="text-xs font-medium text-brand">Book →</p>
                   </div>
                 </Link>
+                </Reveal>
               </li>
             ))}
           </ul>
         </section>
 
-        <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <Reveal delay={200} className="space-y-10">
           {biz.about && (
             <div>
               <h2 className="font-serif text-2xl">About</h2>
@@ -126,6 +136,7 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
               ))}
             </ol>
           </div>
+          </Reveal>
         </aside>
       </div>
     </div>
@@ -135,7 +146,9 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <p className="font-serif text-lg">{value}</p>
+      <p className="font-serif text-lg">
+        <CountUp value={value} />
+      </p>
       <p className="text-[11px] uppercase tracking-wider text-muted">{label}</p>
     </div>
   );

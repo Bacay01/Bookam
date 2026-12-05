@@ -1,6 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import { createPrisma } from "../src/lib/prisma";
 import { photos } from "../src/lib/photos";
-const prisma = new PrismaClient();
+const prisma = createPrisma();
 
 const weekHours = (open: number, close: number, closedSunday = true) =>
   [0, 1, 2, 3, 4, 5, 6]

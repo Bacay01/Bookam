@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { photos } from "@/lib/photos";
+import Parallax from "@/components/motion/parallax";
 
 // true once the splash has played in this tab, so it doesn't replay on client navigation
 let played = false;
@@ -105,7 +106,8 @@ export default function HomeHero({ chips }: { chips: ReactNode }) {
         className="relative h-[92dvh] min-h-[600px] overflow-hidden bg-ink text-white"
         style={{ "--d": `${delay}s` } as CSSProperties}
       >
-        {/* cinematic slideshow: slow zoom-out + crossfade */}
+        {/* cinematic slideshow: slow zoom-out + crossfade, drifting slower than the page (parallax) */}
+        <Parallax speed={0.4} className="absolute inset-0">
         {SLIDES.map((s, i) => (
           <Image
             key={s.src}
@@ -119,19 +121,23 @@ export default function HomeHero({ chips }: { chips: ReactNode }) {
             }`}
           />
         ))}
+        </Parallax>
 
         {/* smart overlay: dark where the text sits, clear in the middle, darker top for the navbar */}
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-ink/50" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_40%,transparent_30%,rgba(12,10,9,0.55)_100%)]" />
         <div className="absolute inset-y-0 left-0 hidden w-2/3 bg-gradient-to-r from-ink/70 to-transparent md:block" />
 
+        <Parallax speed={0.15} fadeOver={520} className="relative h-full">
         <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-12 md:px-8 md:pb-20">
           <button
             aria-label="Bookam"
             className="flex h-14 w-14 animate-pop items-center justify-center rounded-full bg-brand shadow-[inset_-6px_-9px_16px_rgba(0,0,0,0.28),inset_5px_6px_12px_rgba(255,255,255,0.18),0_14px_28px_-10px_rgba(0,0,0,0.7)] transition active:scale-90"
             style={at(0)}
           >
-            <Eyes />
+            <span className="animate-float">
+              <Eyes />
+            </span>
           </button>
 
           <h1
@@ -156,9 +162,10 @@ export default function HomeHero({ chips }: { chips: ReactNode }) {
                 className={`h-1 rounded-full transition-all duration-500 ${i === active ? "w-10 bg-white" : "w-4 bg-white/35"}`}
               />
             ))}
-            <span className="ml-2 uppercase tracking-widest">{SLIDES[active].caption}</span>
+            <span key={active} className="ml-2 animate-rise uppercase tracking-widest">{SLIDES[active].caption}</span>
           </div>
         </div>
+        </Parallax>
       </section>
     </>
   );

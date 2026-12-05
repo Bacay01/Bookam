@@ -14,6 +14,7 @@ const when = new Intl.DateTimeFormat("en-NG", {
   month: "long",
   hour: "numeric",
   minute: "2-digit",
+  hour12: true,
 });
 
 async function BookingPageContent({ params }: { params: Promise<{ reference: string }> }) {
@@ -26,20 +27,30 @@ async function BookingPageContent({ params }: { params: Promise<{ reference: str
 
   const firstName = booking.customerName.split(" ")[0];
   const paid = booking.status === "CONFIRMED";
+  const cancelled = booking.status === "CANCELLED";
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-20 pb-10 md:min-h-0 md:pt-24">
-      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-ink text-white">
-        <Check size={34} strokeWidth={2.5} />
+      <div className="relative mx-auto h-20 w-20">
+        <span className={`absolute inset-0 animate-ring rounded-full ${paid ? "bg-brand" : "bg-ink"}`} />
+        <div
+          className={`relative flex h-20 w-20 animate-pop items-center justify-center rounded-full text-white ${
+            paid ? "bg-brand" : "bg-ink"
+          }`}
+        >
+          <Check size={34} strokeWidth={2.5} />
+        </div>
       </div>
-      <h1 className="mt-6 text-center font-serif text-3xl">Thank you, {firstName}</h1>
-      <p className="mt-2 text-center text-sm text-muted">
+      <h1 style={{ animationDelay: "0.25s" }} className="mt-6 animate-rise text-center font-serif text-3xl">Thank you, {firstName}</h1>
+      <p style={{ animationDelay: "0.35s" }} className="mt-2 animate-rise text-center text-sm text-muted">
         {paid
-          ? "Your booking is confirmed. See you soon!"
+          ? "Deposit received — your booking is confirmed. See you soon!"
+          : cancelled
+          ? "This booking was cancelled. Please book another time."
           : `Your slot is held for ${HOLD_MINUTES} minutes. Pay the deposit to confirm it.`}
       </p>
 
-      <div className="mt-8 rounded-2xl bg-white p-5">
+      <div style={{ animationDelay: "0.5s" }} className="mt-8 animate-rise rounded-2xl bg-white p-5">
         <div className="flex justify-between text-xs uppercase tracking-wider text-muted">
           <span>Booking ref</span>
           <span>Deposit</span>
@@ -58,10 +69,13 @@ async function BookingPageContent({ params }: { params: Promise<{ reference: str
       </div>
 
       <div className="mt-auto space-y-3 pt-10 md:mt-8 md:pt-0">
-        {!paid && (
-          <button disabled className="w-full rounded-full bg-ink py-4 font-medium text-white opacity-60">
-            Pay {naira(booking.depositAmount)} with Paystack · coming next
-          </button>
+        {!paid && !cancelled && (
+          <Link
+            href={`/pay/${booking.reference}`}
+            className="block w-full rounded-full bg-brand py-4 text-center font-medium text-white transition hover:bg-brand-dark"
+          >
+            Pay {naira(booking.depositAmount)} deposit
+          </Link>
         )}
         <Link href={`/b/${booking.business.slug}`} className="block text-center text-sm text-muted">
           Back to {booking.business.name}

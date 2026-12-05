@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarDays, MapPin, Scissors, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import HomeHero from "@/components/home-hero";
+import Reveal from "@/components/motion/reveal";
+import Marquee from "@/components/motion/marquee";
 
 const getBusinesses = () => prisma.business.findMany({ orderBy: { createdAt: "asc" } });
 
@@ -20,9 +22,12 @@ export default function Home() {
           </Suspense>
         }
       />
+      <Marquee />
       <section id="businesses" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-14 md:px-8 md:py-20">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-brand">Near you in Ibadan</p>
-        <h2 className="mt-2 font-serif text-3xl md:text-5xl">Book a slot, skip the queue.</h2>
+        <Reveal>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-brand">Near you in Ibadan</p>
+          <h2 className="mt-2 font-serif text-3xl md:text-5xl">Book a slot, skip the queue.</h2>
+        </Reveal>
         <Suspense fallback={<ListSkeleton />}>
           <BusinessList />
         </Suspense>
@@ -54,8 +59,9 @@ async function BusinessList() {
   const businesses = await getBusinesses();
   return (
     <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {businesses.map((b) => (
+      {businesses.map((b, i) => (
         <li key={b.id}>
+          <Reveal delay={i * 140}>
           <Link
             href={`/b/${b.slug}`}
             className="group relative block aspect-[4/3] overflow-hidden rounded-3xl bg-ink text-white sm:aspect-[4/5]"
@@ -84,6 +90,7 @@ async function BusinessList() {
               </p>
             </div>
           </Link>
+          </Reveal>
         </li>
       ))}
     </ul>

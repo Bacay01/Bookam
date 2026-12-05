@@ -74,7 +74,7 @@ export default function BookingFlow({ business, service, deposit, days }: Props)
       </header>
 
       <section className="mt-6 px-6">
-        <h1 className="font-serif text-3xl leading-tight">
+        <h1 key={step} className="animate-rise font-serif text-3xl leading-tight">
           {step === "time" ? (
             <>Pick a <em className="text-brand">time</em></>
           ) : (
@@ -95,14 +95,15 @@ export default function BookingFlow({ business, service, deposit, days }: Props)
       {step === "time" && (
         <>
           <div className="mt-6 flex gap-2 overflow-x-auto px-6 pb-2 [scrollbar-width:none]">
-            {days.map((d) => {
+            {days.map((d, i) => {
               const active = d.date === date;
               return (
                 <button
                   key={d.date}
                   disabled={!d.open}
                   onClick={() => pickDate(d.date)}
-                  className={`flex w-16 shrink-0 flex-col items-center rounded-2xl py-3 transition ${
+                  style={{ animationDelay: `${i * 35}ms` }}
+                  className={`flex w-16 shrink-0 animate-rise flex-col items-center rounded-2xl py-3 transition ${
                     active ? "bg-brand text-white" : "bg-white"
                   } disabled:opacity-35`}
                 >
@@ -126,13 +127,14 @@ export default function BookingFlow({ business, service, deposit, days }: Props)
                 No open slots this day. Try another date.
               </p>
             ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {slots.map((s) => (
+              <div key={date} className="grid grid-cols-3 gap-2">
+                {slots.map((s, i) => (
                   <button
                     key={s.minutes}
+                    style={{ animationDelay: `${i * 22}ms` }}
                     disabled={!s.available}
                     onClick={() => setMinutes(s.minutes)}
-                    className={`h-12 rounded-xl text-sm font-medium transition ${
+                    className={`h-12 animate-rise rounded-xl text-sm font-medium transition active:scale-95 ${
                       minutes === s.minutes
                         ? "bg-ink text-white"
                         : "bg-white disabled:bg-transparent disabled:text-muted/50 disabled:line-through"
@@ -148,7 +150,7 @@ export default function BookingFlow({ business, service, deposit, days }: Props)
       )}
 
       {step === "details" && (
-        <section className="mt-6 space-y-3 px-6">
+        <section className="mt-6 animate-rise space-y-3 px-6">
           <Field label="Full name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="Amara Okafor" />
           <Field label="Phone number" type="tel" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} placeholder="0803 000 0000" />
           <Field label="Email (optional)" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} placeholder="you@email.com" />
