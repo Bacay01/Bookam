@@ -46,10 +46,24 @@ export type Slot = { minutes: number; label: string; available: boolean };
 
 /** All slots for a service on a date. null = service not found, [] = closed. */
 export async function getSlots(serviceId: string, date: string): Promise<Slot[] | null> {
-  const service = await prisma.service.findUnique({
-    where: { id: serviceId },
-    include: { business: { include: { hours: true, _count: { select: { staff: true } } } } },
-  });
+  const [service, bookings] = await Promise.all([
+    prisma.service.findUnique({
+      where: { id: serviceId },
+      include: { business: { include: { hours: true, _count: { select: { staff: true } } } } },
+    }),
+    prisma.booking.findMany({
+      where: {
+        business: { services: { some: { id: serviceId } } },
+        startsAt: { lt: toInstant(date, 24 * 60) },
+        endsAt: { gt: toInstant(date, 0) },
+        OR: [
+          { status: { in: ["CONFIRMED", "COMPLETED"] } },
+          { status: "PENDING", createdAt: { gt: new Date(Date.now() - HOLD_MINUTES * 60_000) } },
+        ],
+      },
+      select: { startsAt: true, endsAt: true },
+    }),
+  ]);
   if (!service) return null;
 
   const hours = service.business.hours.find((h) => h.dayOfWeek === dayOfWeek(date));
@@ -57,19 +71,6 @@ export async function getSlots(serviceId: string, date: string): Promise<Slot[] 
 
   // each staff member can serve one customer at a time
   const capacity = Math.max(1, service.business._count.staff);
-
-  const bookings = await prisma.booking.findMany({
-    where: {
-      businessId: service.businessId,
-      startsAt: { lt: toInstant(date, 24 * 60) },
-      endsAt: { gt: toInstant(date, 0) },
-      OR: [
-        { status: { in: ["CONFIRMED", "COMPLETED"] } },
-        { status: "PENDING", createdAt: { gt: new Date(Date.now() - HOLD_MINUTES * 60_000) } },
-      ],
-    },
-    select: { startsAt: true, endsAt: true },
-  });
 
   const earliest = Date.now() + LEAD_MINUTES * 60_000;
   const slots: Slot[] = [];

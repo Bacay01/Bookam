@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import PageSkeleton from "@/components/page-skeleton";
 import { ArrowLeft, Clock, MapPin } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getBusinessPage } from "@/lib/data";
 import { naira, duration } from "@/lib/format";
 import Reveal from "@/components/motion/reveal";
 import Parallax from "@/components/motion/parallax";
@@ -19,10 +19,7 @@ const steps = [
 
 async function BusinessPageContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const biz = await prisma.business.findUnique({
-    where: { slug },
-    include: { services: { where: { isActive: true }, orderBy: { price: "asc" } } },
-  });
+  const biz = await getBusinessPage(slug);
   if (!biz) notFound();
 
   const from = biz.services[0]?.price ?? 0;
@@ -42,13 +39,13 @@ async function BusinessPageContent({ params }: { params: Promise<{ slug: string 
         <Link
           href="/"
           aria-label="Back"
-          className="absolute left-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md md:hidden"
+          className="absolute left-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-ink/40 md:hidden"
         >
           <ArrowLeft size={18} />
         </Link>
 
         <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-24 md:px-8 md:pb-28">
-          <span className="w-fit animate-rise rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md">
+          <span className="w-fit animate-rise rounded-full border border-white/30 bg-ink/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
             {biz.category}
           </span>
           <h1 style={{ animationDelay: "0.12s" }} className="mt-4 animate-rise font-serif text-5xl leading-none [text-shadow:0_2px_30px_rgba(0,0,0,0.35)] md:text-7xl">

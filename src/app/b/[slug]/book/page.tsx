@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import PageSkeleton from "@/components/page-skeleton";
-import { prisma } from "@/lib/prisma";
+import { getBusinessPage } from "@/lib/data";
 import { upcomingDays } from "@/lib/slots";
 import BookingFlow from "./booking-flow";
 
@@ -15,10 +15,7 @@ async function BookPageContent({
   const { slug } = await params;
   const { service: serviceId } = await searchParams;
 
-  const biz = await prisma.business.findUnique({
-    where: { slug },
-    include: { hours: true, services: { where: { isActive: true }, orderBy: { price: "asc" } } },
-  });
+  const biz = await getBusinessPage(slug);
   if (!biz) notFound();
 
   const service = biz.services.find((s) => s.id === serviceId) ?? biz.services[0];

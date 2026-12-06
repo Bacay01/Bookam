@@ -83,7 +83,9 @@ const SLIDES = [
 export default function HomeHero({ chips }: { chips: ReactNode }) {
   const [showSplash, setShowSplash] = useState(() => !played);
   const [delay] = useState(() => (played ? 0 : 2.1)); // seconds — wait for the splash on first load
-  const [active, setActive] = useState(0);
+  const [[active, prev], setSlide] = useState<[number, number]>([0, -1]);
+  const setActive = (next: number | ((a: number) => number)) =>
+    setSlide(([a]) => [typeof next === "function" ? next(a) : next, a]);
   const greeting = useSyncExternalStore(noop, greet, () => "Welcome.");
 
   useEffect(() => {
@@ -108,19 +110,22 @@ export default function HomeHero({ chips }: { chips: ReactNode }) {
       >
         {/* cinematic slideshow: slow zoom-out + crossfade, drifting slower than the page (parallax) */}
         <Parallax speed={0.4} className="absolute inset-0">
-        {SLIDES.map((s, i) => (
-          <Image
-            key={s.src}
-            src={s.src}
-            alt=""
-            fill
-            priority={i === 0}
-            sizes="100vw"
-            className={`object-cover transition-opacity duration-[1600ms] ${
-              i === active ? "animate-kenburns opacity-100" : "opacity-0"
-            }`}
-          />
-        ))}
+        {SLIDES.map((s, i) =>
+          i === active || i === prev ? (
+            <Image
+              key={s.src}
+              src={s.src}
+              alt=""
+              fill
+              priority={i === 0}
+              quality={70}
+              sizes="100vw"
+              className={`object-cover transition-opacity duration-[1600ms] ${
+                i === active ? "animate-kenburns opacity-100" : "opacity-0"
+              }`}
+            />
+          ) : null,
+        )}
         </Parallax>
 
         {/* smart overlay: dark where the text sits, clear in the middle, darker top for the navbar */}

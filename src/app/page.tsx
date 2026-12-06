@@ -2,12 +2,10 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, MapPin, Scissors, Sparkles } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getBusinesses } from "@/lib/data";
 import HomeHero from "@/components/home-hero";
 import Reveal from "@/components/motion/reveal";
 import Marquee from "@/components/motion/marquee";
-
-const getBusinesses = () => prisma.business.findMany({ orderBy: { createdAt: "asc" } });
 
 const iconFor = (category: string) =>
   /barb/i.test(category) ? Scissors : /hair|beauty|glam|makeup/i.test(category) ? Sparkles : CalendarDays;
@@ -46,7 +44,7 @@ async function Chips() {
       <Link
         key={b.id}
         href={`/b/${b.slug}`}
-        className="flex animate-rise items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-2.5 text-sm text-white backdrop-blur-md transition hover:bg-white/25 active:scale-95"
+        className="flex animate-rise items-center gap-2 rounded-full border border-white/30 bg-ink/35 px-4 py-2.5 text-sm text-white transition hover:bg-ink/55 active:scale-95"
         style={{ animationDelay: `calc(var(--d) + ${0.5 + i * 0.1}s)` }}
       >
         <Icon size={15} /> {b.category}
@@ -76,7 +74,7 @@ async function BusinessList() {
               />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/25 to-ink/10" />
-            <span className="absolute left-5 top-5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur-md">
+            <span className="absolute left-5 top-5 rounded-full border border-white/30 bg-ink/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
               {b.category}
             </span>
             <span className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink opacity-0 transition group-hover:opacity-100">
