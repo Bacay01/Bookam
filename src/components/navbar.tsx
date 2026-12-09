@@ -36,6 +36,9 @@ export default function Navbar() {
           <Link href="/#businesses" className={solid ? "text-muted hover:text-ink" : "text-white/80 hover:text-white"}>
             Browse
           </Link>
+          <Link href="/owner/login" className={solid ? "text-muted hover:text-ink" : "text-white/80 hover:text-white"}>
+            For owners
+          </Link>
           <Link
             href="/#for-business"
             className={`rounded-full px-4 py-2 font-medium transition ${

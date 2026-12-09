@@ -45,3 +45,4 @@ next-env.d.ts
 
 # TikTok video (kept out of git)
 video/
+/_to_delete

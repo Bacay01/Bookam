@@ -33,6 +33,18 @@ model Business {
   staff          Staff[]
   hours          OpeningHour[]
   bookings       Booking[]
+  owner          Owner?
+}
+
+// The person who runs a business and signs in to /dashboard.
+model Owner {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  businessId   String   @unique
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
 }
 
 model Service {

@@ -40,6 +40,19 @@ Regenerate them any time with `npm run screenshots` while the app is running (us
 | Validation | Zod |
 | Dates | date-fns, custom Africa/Lagos time helpers |
 
+## Owner dashboard
+
+Business owners sign in at `/owner/login` and land on `/dashboard`:
+
+- **Today at a glance** — bookings, deposits paid, balance still to collect at the shop, and no-shows.
+- **Any day** — a 7-day strip (with a dot on days that have bookings) plus previous/next.
+- **Mark arrived / no-show** — one tap, with undo. A no-show can only be marked once the start time has passed, and the deposit is kept.
+- **Call or WhatsApp** — each booking has a call button and a WhatsApp button with a reminder message already written.
+
+Demo logins (from the seed): `owner@faderepublic.test` and `tolu@glowbytolu.test`, password `bookam-demo`.
+
+**Security:** passwords are hashed with scrypt; the session is an HMAC-signed, httpOnly, SameSite=Lax cookie (secure in production) that lasts 7 days. Every dashboard action checks the booking belongs to the signed-in owner. Five wrong passwords lock that email for 10 minutes. Needs `AUTH_SECRET` in `.env`.
+
 ## How booking works
 
 ```
@@ -92,6 +105,7 @@ cp .env.example .env      # then paste your Neon connection strings
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@ep-xxxx.neon.tech/neondb?sslmode=require"
 DATABASE_URL_POOLED="postgresql://USER:PASSWORD@ep-xxxx-pooler.neon.tech/neondb?sslmode=require"
+AUTH_SECRET="any-long-random-string"
 ```
 
 Create the tables, add demo data and run:
@@ -120,12 +134,12 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Deploying (Vercel)
 
 1. Import the repo on Vercel.
-2. Add `DATABASE_URL` and `DATABASE_URL_POOLED` under **Settings → Environment Variables**.
+2. Add `DATABASE_URL`, `DATABASE_URL_POOLED` and `AUTH_SECRET` under **Settings → Environment Variables**.
 3. Deploy. Vercel's default region (US East) sits close to Neon's US East databases, so queries are fast.
 
 ## Roadmap
 
-- [ ] Business owner login + dashboard (today's bookings, mark arrived / no-show)
+- [x] Business owner login + dashboard (today's bookings, mark arrived / no-show)
 - [ ] Edit services, prices and opening hours
 - [ ] Real Paystack payments + webhook
 - [ ] WhatsApp / email reminders the day before
