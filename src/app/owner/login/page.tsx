@@ -39,6 +39,12 @@ export default function OwnerLoginPage() {
             </Suspense>
           </div>
           <p className="mt-8 text-center text-sm text-muted">
+            New to Bookam?{" "}
+            <Link href="/owner/signup" className="font-medium text-ink underline-offset-4 hover:underline">
+              List your business
+            </Link>
+          </p>
+          <p className="mt-2 text-center text-sm text-muted">
             Booking an appointment?{" "}
             <Link href="/#businesses" className="font-medium text-ink underline-offset-4 hover:underline">
               Find a business

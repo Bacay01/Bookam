@@ -40,7 +40,7 @@ export default function Navbar() {
             For owners
           </Link>
           <Link
-            href="/#for-business"
+            href="/owner/signup"
             className={`rounded-full px-4 py-2 font-medium transition ${
               solid ? "bg-ink text-white hover:bg-brand" : "bg-white text-ink hover:bg-white/85"
             }`}

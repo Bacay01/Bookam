@@ -40,6 +40,10 @@ Regenerate them any time with `npm run screenshots` while the app is running (us
 | Validation | Zod |
 | Dates | date-fns, custom Africa/Lagos time helpers |
 
+## List your business
+
+New owners sign up at `/owner/signup` in four short steps — account, business, services (with suggested starters per category), and hours & deposit. Bookam creates the business, services, opening hours and the owner as the first staff member in one go, gives it a URL from its name (`/b/sharp-edge-barbers`), signs the owner in and shows their booking link ready to copy or share on WhatsApp. A hidden honeypot field turns away simple bots.
+
 ## Owner dashboard
 
 Business owners sign in at `/owner/login` and land on `/dashboard`:
@@ -48,6 +52,8 @@ Business owners sign in at `/owner/login` and land on `/dashboard`:
 - **Any day** — a 7-day strip (with a dot on days that have bookings) plus previous/next.
 - **Mark arrived / no-show** — one tap, with undo. A no-show can only be marked once the start time has passed, and the deposit is kept.
 - **Call or WhatsApp** — each booking has a call button and a WhatsApp button with a reminder message already written.
+- **Services** (`/dashboard/services`) — add, edit, hide or delete services; change prices and how long they take. A service with bookings can only be hidden, so old bookings keep their details.
+- **Hours & deposit** (`/dashboard/settings`) — opening hours for each weekday and the deposit %. Changes show on the booking page and slot picker straight away.
 
 Demo logins (from the seed): `owner@faderepublic.test` and `tolu@glowbytolu.test`, password `bookam-demo`.
 
@@ -140,10 +146,10 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Roadmap
 
 - [x] Business owner login + dashboard (today's bookings, mark arrived / no-show)
-- [ ] Edit services, prices and opening hours
+- [x] Edit services, prices and opening hours (+ deposit %)
 - [ ] Real Paystack payments + webhook
 - [ ] WhatsApp / email reminders the day before
-- [ ] Business sign-up ("List your business")
+- [x] Business sign-up ("List your business")
 
 ## Credits
 

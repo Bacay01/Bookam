@@ -1,14 +1,24 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, LogOut, MessageCircle, Phone } from "lucide-react";
+import { headers } from "next/headers";
+import { ChevronLeft, ChevronRight, ExternalLink, MessageCircle, Phone } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireOwner } from "@/lib/auth";
 import { naira } from "@/lib/format";
 import { HOLD_MINUTES, lagosToday, toInstant } from "@/lib/slots";
-import { logout } from "./actions";
+import OwnerHeader from "./owner-header";
+import Welcome from "./welcome";
 import BookingActions from "./booking-actions";
 
 export const metadata = { title: "Dashboard — Bookam" };
+
+// full link to the owner's public page, e.g. https://bookam.vercel.app/b/fade-republic
+async function bookingUrl(slug: string) {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}/b/${slug}`;
+}
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -47,11 +57,11 @@ const live = () => ({
   ],
 });
 
-async function DashboardContent({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+async function DashboardContent({ searchParams }: { searchParams: Promise<{ date?: string; welcome?: string }> }) {
   const owner = await requireOwner();
   const biz = owner.business;
   const today = lagosToday();
-  const { date: asked } = await searchParams;
+  const { date: asked, welcome } = await searchParams;
   const date = asked && DATE_RE.test(asked) ? asked : today;
 
   const weekStart = today;
@@ -87,30 +97,11 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ date
 
   return (
     <div className="mx-auto max-w-4xl px-5 pt-6 pb-16 md:px-8 md:pt-24">
-      {/* header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="animate-rise">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-brand">{biz.category} · {biz.area}</p>
-          <h1 className="mt-2 font-serif text-3xl md:text-4xl">{biz.name}</h1>
-          <p className="mt-1 text-sm text-muted">Signed in as {owner.name}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/b/${biz.slug}`}
-            className="hidden items-center gap-1.5 rounded-full border border-ink/10 px-4 py-2 text-sm text-muted transition hover:text-ink sm:flex"
-          >
-            Booking page <ExternalLink size={14} />
-          </Link>
-          <form action={logout}>
-            <button className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted transition hover:bg-sand hover:text-ink">
-              <LogOut size={15} /> Sign out
-            </button>
-          </form>
-        </div>
-      </div>
+      <OwnerHeader active="bookings" owner={owner} />
+      {welcome && <Welcome url={await bookingUrl(biz.slug)} name={biz.name} />}
 
       {/* week strip */}
-      <div className="mt-8 flex items-center gap-2">
+      <div className="mt-6 flex items-center gap-2">
         <Link href={`/dashboard?date=${addDays(date, -1)}`} aria-label="Previous day" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-sand hover:text-ink">
           <ChevronLeft size={18} />
         </Link>
@@ -251,7 +242,7 @@ function DashboardSkeleton() {
   );
 }
 
-export default function DashboardPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+export default function DashboardPage({ searchParams }: { searchParams: Promise<{ date?: string; welcome?: string }> }) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <DashboardContent searchParams={searchParams} />

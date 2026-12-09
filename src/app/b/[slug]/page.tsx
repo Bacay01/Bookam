@@ -13,7 +13,7 @@ import CountUp from "@/components/motion/count-up";
 const steps = [
   ["Pick a service", "Choose what you want done."],
   ["Choose a time", "See open slots, no back-and-forth."],
-  ["Pay a deposit", "Secures your slot via Paystack."],
+  ["Pay a deposit", "Secures your slot online."],
   ["Show up", "Pay the balance after your service."],
 ];
 
